@@ -1,5 +1,5 @@
 import { useState } from 'react'
-const TEMPLATES = [
+export const TEMPLATES = [
   { id:'student-reg',  name:'Student Registration', icon:'🎓', title:'Student Registration', description:'Collect student details and course preferences.',
     fields:[{id:'full_name',label:'Student Full Name',type:'text',placeholder:'Enter name',required:true,options:[]},{id:'email',label:'Email Address',type:'email',placeholder:'student@example.com',required:true,options:[]},{id:'dob',label:'Date of Birth',type:'date',placeholder:'',required:true,options:[]},{id:'course',label:'Course Applying For',type:'select',placeholder:'',required:true,options:['B.Tech','B.Sc','BBA','MBA','M.Tech']},{id:'guardian',label:'Guardian Name',type:'text',placeholder:'Parent or guardian name',required:true,options:[]},{id:'phone',label:'Contact Number',type:'tel',placeholder:'+91 98765 43210',required:true,options:[]},{id:'address',label:'Address',type:'textarea',placeholder:'Street, city, state, PIN',required:true,options:[]}]},
   { id:'contact',      name:'Contact Us',           icon:'💬', title:'Contact Us',           description:'Simple contact form for inquiries.',

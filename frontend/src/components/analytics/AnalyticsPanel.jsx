@@ -7,7 +7,7 @@ import './AnalyticsPanel.css'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Filler)
 
-const OPTS = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#6b7280',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'},beginAtZero:true}} }
+const OPTS = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(148,163,184,0.14)'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(148,163,184,0.14)'},beginAtZero:true}} }
 
 const fmt = s => s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${s%60}s`
 
@@ -34,14 +34,10 @@ export default function AnalyticsPanel({ formSlug }) {
   if (!data) return null
 
   const metrics = [
-    {label:'Total Views',          val:data.views},
-    {label:'Total Submissions',    val:data.submissions},
-    {label:'Submissions Today',    val:data.today_submissions},
-    {label:'Conversion Rate',      val:`${data.conversion_rate}%`},
-    {label:'Completion Rate',      val:`${data.completion_rate}%`},
-    {label:'Abandonment Rate',     val:`${data.abandonment_rate}%`},
-    {label:'Avg Completion Time',  val:data.avg_seconds ? fmt(data.avg_seconds) : '—'},
-    {label:'Started, Not Submitted',val:data.started_not_submitted},
+    {label:'Total Views', val:data.views},
+    {label:'Submissions', val:data.submissions},
+    {label:'Completion Rate', val:`${data.completion_rate}%`},
+    {label:'Avg. Time', val:data.avg_seconds ? fmt(data.avg_seconds) : '—'},
   ]
 
   const lineData = {

@@ -20,3 +20,11 @@
 .ap-q-card{padding:1.1rem}.ap-q-card h4{font-size:0.82rem;font-weight:600;color:var(--text2)}
 @media(max-width:720px){.ap-wrap{padding:1rem}.ap-toolbar{align-items:flex-start;flex-direction:column;gap:.75rem}.ap-toolbar>div{width:100%;overflow-x:auto}.ap-metrics{grid-template-columns:1fr 1fr}.ap-bar-row{align-items:flex-start;flex-direction:column;gap:.45rem}.ap-bar-row>span,.ap-bar-row>strong{width:auto;text-align:left}.ap-bar-bg{width:100%}}
 @media(max-width:480px){.ap-metrics{grid-template-columns:1fr}.ap-q-grid{grid-template-columns:1fr}}
+.ap-wrap{max-width:1120px;padding:1.6rem;gap:1rem}
+.ap-toolbar h2{font-size:1.15rem;letter-spacing:-.02em}
+.ap-metric{min-height:110px;gap:.45rem;border-radius:14px}
+.ap-metric-label{font-size:.73rem;color:var(--text2);text-transform:none;letter-spacing:0}
+.ap-metric-val{font-size:1.7rem;background:none;-webkit-text-fill-color:var(--text);color:var(--text)}
+.ap-chart-card,.ap-compare,.ap-q-card{border-radius:14px}
+.ap-chart-card h3,.ap-compare h3,.ap-questions h3{color:var(--text);font-size:.9rem}
+.ap-bar-bg{background:var(--surf3)}

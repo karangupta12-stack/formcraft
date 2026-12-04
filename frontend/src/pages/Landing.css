@@ -38,3 +38,17 @@
   .lp-arrow { transform:rotate(90deg); }
   .lp-stats { gap:1.25rem; }
 }
+.lp-main{max-width:1160px}
+.lp-hero{padding:5.25rem 1rem 4rem}
+.lp-badge{background:#eef2ff;border-color:#e0e7ff;color:#4338ca;font-weight:650}
+.lp-title{font-weight:800;letter-spacing:-.045em;color:#0f172a}
+.lp-sub{color:#64748b}
+.lp-stat strong{color:#4f46e5}
+.lp-feat{padding:1.35rem}
+.lp-feat-icon{border-radius:12px}
+.lp-cta-card{background:linear-gradient(135deg,#eef2ff,#f8fafc);border-color:#e0e7ff}
+.lp-cta-card p{color:#64748b}
+.dark .lp-title{color:#f4f4f5}
+.dark .lp-badge{background:#312e81;border-color:#3730a3;color:#c7d2fe}
+.dark .lp-cta-card{background:linear-gradient(135deg,#1e1b4b,#18181b);border-color:#3730a3}
+@media(max-width:640px){.lp-hero{padding:3.5rem .5rem 2.5rem}}

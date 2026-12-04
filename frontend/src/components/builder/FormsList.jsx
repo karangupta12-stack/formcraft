@@ -1,54 +1,114 @@
+import { useState } from 'react'
+import { Copy, ExternalLink, FilePlus2, MessageSquareText, MoreHorizontal, Pencil, Share2, Trash2 } from 'lucide-react'
+import { TEMPLATES } from './TemplatesModal'
 import './FormsList.css'
 
-export default function FormsList({ forms, loading, onSelect, onCreate, onDelete, onDuplicate }) {
+const STARTERS = [
+  { templateId: 'event-rsvp', title: 'Event Registration', description: 'Manage guests and event preferences.', color: 'violet', icon: MessageSquareText },
+  { templateId: 'quiz', title: 'Knowledge Check', description: 'Build a quiz or quick assessment.', color: 'blue', icon: FilePlus2 },
+  { templateId: 'feedback', title: 'Feedback Survey', description: 'Collect opinions and measure satisfaction.', color: 'rose', icon: MessageSquareText },
+]
+
+export default function FormsList({ forms, loading, loadError, search, onRetry, onSelect, onCreate, onDelete, onDuplicate, onPreview, onShare }) {
+  const [menuSlug, setMenuSlug] = useState(null)
+  const filteredForms = forms.filter(form => `${form.title} ${form.description || ''}`.toLowerCase().includes(search.toLowerCase()))
+
   if (loading) return (
     <div className="fl-loading">
-      <svg className="spinner" viewBox="0 0 24 24" width="36" height="36"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--primary)" strokeWidth="3" strokeDasharray="30 70" strokeLinecap="round"/></svg>
+      <svg className="spinner" viewBox="0 0 24 24" width="36" height="36"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--primary)" strokeWidth="3" strokeDasharray="30 70" strokeLinecap="round" /></svg>
+    </div>
+  )
+
+  if (loadError) return (
+    <div className="fl-error">
+      <strong>Couldn’t load your forms</strong>
+      <span>{loadError}</span>
+      <button className="btn btn-outline btn-sm" onClick={onRetry}>Try again</button>
     </div>
   )
 
   return (
     <div className="fl-wrap">
-      <div className="fl-header">
-        <h2>My Forms</h2>
-        <p>{forms.length} form{forms.length !== 1 ? 's' : ''}</p>
-      </div>
+      <section className="fl-start-section">
+        <div className="fl-section-heading">
+          <div><span className="fl-eyebrow">WORKSPACE</span><h1>Start a form</h1></div>
+          <span className="fl-muted">Create something new or start from a template</span>
+        </div>
+        <div className="fl-starters">
+          <button className="fl-starter-card fl-blank-card" onClick={() => onCreate()}>
+            <span className="fl-starter-icon"><FilePlus2 size={20} /></span>
+            <span><strong>Blank form</strong><small>Start with a clean canvas</small></span>
+            <span className="fl-starter-plus">+</span>
+          </button>
+          {STARTERS.map(starter => {
+            const Icon = starter.icon
+            const template = TEMPLATES.find(item => item.id === starter.templateId)
+            return (
+              <button key={starter.templateId} className={`fl-starter-card ${starter.color}`} onClick={() => onCreate({ ...template, title: starter.title, name: starter.title })}>
+                <span className="fl-starter-icon"><Icon size={19} /></span>
+                <span><strong>{starter.title}</strong><small>{starter.description}</small></span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
 
-      <div className="fl-grid">
-        {/* Create card */}
-        <button className="fl-create-card" onClick={onCreate}>
-          <div className="fl-create-icon">+</div>
-          <span>Create New Form</span>
-        </button>
-
-        {forms.map(f => (
-          <div key={f.slug} className="fl-card card card-hover" onClick={() => onSelect(f)}>
-            <div className="fl-card-top">
-              <div className="fl-card-icon">📋</div>
-              <div className={`fl-status-dot ${f.status}`} title={f.status} />
-            </div>
-            <h3 className="fl-card-title">{f.title}</h3>
-            <p className="fl-card-desc">{f.description || 'No description'}</p>
-            <div className="fl-card-meta">
-              <span>{f.response_count} response{f.response_count !== 1 ? 's' : ''}</span>
-              <span>{new Date(f.created_at).toLocaleDateString()}</span>
-            </div>
-            <div className="fl-card-actions" onClick={e => e.stopPropagation()}>
-              <button className="btn btn-ghost btn-sm" onClick={() => onSelect(f)}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                Edit
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => onDuplicate(f.slug)}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                Copy
-              </button>
-              <button className="btn btn-ghost btn-sm danger" onClick={() => onDelete(f.slug)}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-              </button>
-            </div>
+      <section className="fl-recent-section">
+        <div className="fl-section-heading fl-recent-heading">
+          <div><span className="fl-eyebrow">YOUR WORKSPACE</span><h2>Recent forms <span>{forms.length}</span></h2></div>
+          <span className="fl-muted">{search ? `${filteredForms.length} matching` : 'Your latest work, all in one place'}</span>
+        </div>
+        {filteredForms.length ? (
+          <div className="fl-grid">
+            {filteredForms.map(form => (
+              <article key={form.slug} className="fl-card" onClick={() => onSelect(form)}>
+                <div className="fl-mini-preview" aria-hidden="true">
+                  <div className="fl-mini-sheet">
+                    <div className="fl-mini-accent" />
+                    <div className="fl-mini-title">{form.title || 'Untitled form'}</div>
+                    {form.description && <div className="fl-mini-description">{form.description}</div>}
+                    {(form.fields_json || []).slice(0, 3).map((field, index) => (
+                      <div className="fl-mini-field" key={`${field.id || field.label}-${index}`}>
+                        <span>{field.label || 'Question'}</span>
+                        <i />
+                      </div>
+                    ))}
+                    {(!form.fields_json || form.fields_json.length === 0) && <div className="fl-mini-field"><span>Your first question</span><i /></div>}
+                  </div>
+                </div>
+                <div className="fl-card-body">
+                  <div className="fl-card-title-row">
+                    <h3 className="fl-card-title">{form.title || 'Untitled form'}</h3>
+                    <div className="fl-menu-wrap">
+                      <button className="fl-more" aria-label={`Actions for ${form.title}`} onClick={event => { event.stopPropagation(); setMenuSlug(menuSlug === form.slug ? null : form.slug) }}><MoreHorizontal size={18} /></button>
+                      {menuSlug === form.slug && (
+                        <div className="fl-action-menu" onClick={event => event.stopPropagation()}>
+                          <button onClick={() => { setMenuSlug(null); onSelect(form) }}><Pencil size={14} /> Edit</button>
+                          <button onClick={() => { setMenuSlug(null); onPreview(form.slug) }}><ExternalLink size={14} /> Preview</button>
+                          <button onClick={() => { setMenuSlug(null); onShare(form.slug) }}><Share2 size={14} /> Share</button>
+                          <button onClick={() => { setMenuSlug(null); onDuplicate(form.slug) }}><Copy size={14} /> Duplicate</button>
+                          <button className="danger-menu-item" onClick={() => { setMenuSlug(null); onDelete(form.slug) }}><Trash2 size={14} /> Delete</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <p className="fl-card-desc">{form.description || 'No description'}</p>
+                  <div className="fl-card-meta">
+                    <span className={`fl-status-pill ${form.status || 'draft'}`}><i />{form.status || 'draft'}</span>
+                    <span>{form.response_count || 0} responses</span>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
-        ))}
-      </div>
+        ) : (
+          <div className="fl-empty">
+            <span className="fl-empty-icon"><Search size={20} /></span>
+            <strong>{search ? 'No matching forms' : 'Your next great form starts here'}</strong>
+            <p>{search ? 'Try another search term.' : 'Pick a starter above or create a blank form.'}</p>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

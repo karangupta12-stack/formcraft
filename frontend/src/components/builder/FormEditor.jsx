@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Check, ChevronDown, Copy, MoreHorizontal, Palette, QrCode, Share2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { formsAPI } from '../../services/api'
 import AnalyticsPanel from '../analytics/AnalyticsPanel'
@@ -15,14 +16,26 @@ const TABS = [
   { id: 'analytics', label: 'Analytics' },
   { id: 'settings', label: 'Settings' },
 ]
+const ACCENTS = [
+  { name: 'Indigo', value: '#6366f1' },
+  { name: 'Emerald', value: '#10b981' },
+  { name: 'Rose', value: '#f43f5e' },
+  { name: 'Amber', value: '#f59e0b' },
+  { name: 'Slate', value: '#64748b' },
+]
 
-export default function FormEditor({ formSlug, onDelete, onDuplicate, onUpdate }) {
+export default function FormEditor({ formSlug, onBack, onDelete, onDuplicate, onUpdate }) {
   const [form, setForm] = useState(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('builder')
   const [saving, setSaving] = useState(false)
   const [showQR, setShowQR] = useState(false)
   const [showEmbed, setShowEmbed] = useState(false)
+  const [showShare, setShowShare] = useState(false)
+  const [showMenu, setShowMenu] = useState(false)
+  const [showTheme, setShowTheme] = useState(false)
+  const [themeSaving, setThemeSaving] = useState(false)
+  const [themeColor, setThemeColor] = useState('#6366f1')
   const [respCount, setRespCount] = useState(0)
   const [builderDraft, setBuilderDraft] = useState(null)
   const [builderDirty, setBuilderDirty] = useState(false)
@@ -54,6 +67,7 @@ export default function FormEditor({ formSlug, onDelete, onDuplicate, onUpdate }
           localStorage.removeItem(draftKey)
         }
         setForm(nextForm)
+        setThemeColor(nextForm.branding?.primary_color || '#6366f1')
         setRespCount(r.data.response_count || 0)
         onUpdate?.(r.data)
       })
@@ -136,6 +150,24 @@ export default function FormEditor({ formSlug, onDelete, onDuplicate, onUpdate }
     window.open(formLink, '_blank')
   }
 
+  const updateTheme = async updates => {
+    setThemeSaving(true)
+    try {
+      const payload = new FormData()
+      if (updates.primary_color) payload.append('primary_color', updates.primary_color)
+      if (updates.banner) payload.append('banner', updates.banner)
+      const r = await formsAPI.updateBranding(formSlug, payload)
+      setForm(previous => ({ ...previous, branding: r.data }))
+      onUpdate?.({ ...form, branding: r.data })
+      if (updates.primary_color) setThemeColor(updates.primary_color)
+      toast.success('Theme updated')
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update theme')
+    } finally {
+      setThemeSaving(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="fe-loading">
@@ -149,32 +181,79 @@ export default function FormEditor({ formSlug, onDelete, onDuplicate, onUpdate }
   return (
     <div className="form-editor">
       <div className="fe-topbar">
-        <div className="fe-tabs">
-          {TABS.map(item => (
-            <button key={item.id} className={`fe-tab ${tab === item.id ? 'active' : ''}`} onClick={() => handleTabClick(item.id)}>
-              <span className="fe-tab-label">{item.label}</span>
-              {item.id === 'responses' && respCount > 0 && <span className="badge badge-purple">{respCount}</span>}
-            </button>
-          ))}
-        </div>
-        <div className="fe-actions">
-          <span className={`saving-txt ${saveStatus}`}>{saveStatus === 'saving' ? 'Saving...' : saveStatus === 'unsaved' ? 'Unsaved changes' : 'Saved'}</span>
-          {tab === 'builder' && (
-            <button className="btn btn-primary btn-sm" onClick={() => builderDraft && saveForm(builderDraft)} disabled={saving || !builderDirty}>
-              {saving ? 'Saving...' : 'Save'}
-            </button>
-          )}
-          <button className="btn btn-ghost btn-sm" onClick={copyLink} title="Copy public link">Copy link</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => setShowQR(true)} title="QR code">QR</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => setShowEmbed(true)} title="Embed code">Embed</button>
-          <button className="btn btn-outline btn-sm" onClick={openPreview}>Preview</button>
-          <button className="btn btn-ghost btn-sm" onClick={onDuplicate} title="Duplicate form">Duplicate</button>
-          <button className="btn btn-danger btn-sm" onClick={onDelete} title="Delete form">Delete</button>
+        <div className="fe-studio-row">
+          <div className="fe-studio-left">
+            <button className="fe-back-button" onClick={onBack}><ArrowLeft size={16} /><span>Forms</span></button>
+            <input
+              className="fe-title-input"
+              aria-label="Form title"
+              value={builderDraft?.title ?? form.title}
+              onChange={event => {
+                const title = event.target.value
+                setBuilderDraft(previous => ({ ...(previous || { description: form.description, fields_json: form.fields_json || [] }), title }))
+                setBuilderDirty(true)
+              }}
+            />
+            <span className={`saving-txt ${saveStatus}`}><Check size={13} />{saveStatus === 'saving' ? 'Saving' : saveStatus === 'unsaved' ? 'Unsaved' : 'Saved'}</span>
+          </div>
+          <div className="fe-tabs">
+            {TABS.map(item => (
+              <button key={item.id} className={`fe-tab ${tab === item.id ? 'active' : ''}`} onClick={() => handleTabClick(item.id)}>
+                <span className="fe-tab-label">{item.label}</span>
+                {item.id === 'responses' && respCount > 0 && <span className="badge badge-purple">{respCount}</span>}
+              </button>
+            ))}
+          </div>
+          <div className="fe-actions">
+            <div className="fe-theme-wrap">
+              <button className={`btn btn-outline btn-sm ${showTheme ? 'theme-open' : ''}`} onClick={() => setShowTheme(value => !value)} aria-expanded={showTheme}><Palette size={14} /> Theme</button>
+              {showTheme && (
+                <div className="fe-theme-popover">
+                  <div className="fe-theme-heading"><strong>Form theme</strong><small>Customize your public form</small></div>
+                  <span className="fe-theme-label">ACCENT COLOR</span>
+                  <div className="fe-accent-swatches">
+                    {ACCENTS.map(accent => (
+                      <button
+                        key={accent.name}
+                        className={themeColor.toLowerCase() === accent.value ? 'active' : ''}
+                        style={{ '--swatch': accent.value }}
+                        title={accent.name}
+                        aria-label={`${accent.name} accent`}
+                        disabled={themeSaving}
+                        onClick={() => updateTheme({ primary_color: accent.value })}
+                      />
+                    ))}
+                  </div>
+                  <label className="fe-banner-picker">
+                    <span><strong>Cover banner</strong><small>{form.branding?.banner_url ? 'Replace the current banner' : 'Add an image to your form'}</small></span>
+                    <input type="file" accept="image/*" disabled={themeSaving} onChange={event => {
+                      const banner = event.target.files?.[0]
+                      if (banner) updateTheme({ banner })
+                      event.target.value = ''
+                    }} />
+                    <span className="btn btn-outline btn-sm">{themeSaving ? 'Saving...' : 'Choose image'}</span>
+                  </label>
+                  {form.branding?.banner_url && <img className="fe-banner-thumb" src={form.branding.banner_url} alt="Current form cover" />}
+                </div>
+              )}
+            </div>
+            <button className="btn btn-ghost btn-sm" onClick={openPreview}>Preview</button>
+            <button className="btn btn-primary btn-sm" onClick={() => setShowShare(true)}><Share2 size={14} /> Share</button>
+            <div className="fe-menu-wrap">
+              <button className="btn btn-ghost btn-icon btn-sm" aria-label="More form actions" onClick={() => setShowMenu(value => !value)}><MoreHorizontal size={17} /></button>
+              {showMenu && (
+                <div className="fe-menu">
+                  <button onClick={() => { setShowMenu(false); onDuplicate() }}><Copy size={14} /> Duplicate</button>
+                  <button className="danger-menu-item" onClick={() => { setShowMenu(false); onDelete() }}><X size={14} /> Delete form</button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="fe-content">
-        {tab === 'builder' && <FormBuilder form={form} onSave={saveForm} saving={saving} onDraftChange={setBuilderDraft} onDirtyChange={setBuilderDirty} initialDirty={restoredDraft} />}
+        {tab === 'builder' && <FormBuilder form={form} onSave={saveForm} saving={saving} onDraftChange={setBuilderDraft} onDirtyChange={setBuilderDirty} titleOverride={builderDraft?.title} initialDirty={restoredDraft} />}
         {tab === 'responses' && <ResponsesPanel form={form} onCountChange={count => {
           setRespCount(count)
           onUpdate?.({ ...form, response_count: count })
@@ -186,9 +265,30 @@ export default function FormEditor({ formSlug, onDelete, onDuplicate, onUpdate }
             onUpdate?.(next)
             return next
           })
-        }} />}
+        }} onDelete={onDelete} />}
       </div>
 
+      {showShare && (
+        <div className="modal-backdrop" onClick={event => event.target === event.currentTarget && setShowShare(false)}>
+          <div className="modal-box card share-modal">
+            <div className="modal-header">
+              <div><h2>Share your form</h2><p>Anyone with the link can submit a response.</p></div>
+              <button className="btn btn-ghost btn-icon btn-sm" aria-label="Close share dialog" onClick={() => setShowShare(false)}><X size={16} /></button>
+            </div>
+            <div className="modal-body">
+              <label className="label" htmlFor="public-form-link">Public link</label>
+              <div className="share-modal-link-row">
+                <input id="public-form-link" className="input" value={formLink} readOnly />
+                <button className="btn btn-primary btn-sm" onClick={copyLink}><Copy size={14} /> Copy link</button>
+              </div>
+              <div className="share-tools">
+                <button className="share-tool" onClick={() => { setShowShare(false); setShowQR(true) }}><QrCode size={18} /><span><strong>QR code</strong><small>Download or share a scannable code</small></span><ChevronDown size={14} /></button>
+                <button className="share-tool" onClick={() => { setShowShare(false); setShowEmbed(true) }}><code>&lt;/&gt;</code><span><strong>Embed snippet</strong><small>Add this form to your website</small></span><ChevronDown size={14} /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {showQR && <QRModal formSlug={formSlug} onClose={() => setShowQR(false)} />}
       {showEmbed && <EmbedModal formSlug={formSlug} onClose={() => setShowEmbed(false)} />}
     </div>

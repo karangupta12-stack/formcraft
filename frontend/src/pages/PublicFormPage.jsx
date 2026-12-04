@@ -204,19 +204,19 @@ export default function PublicFormPage() {
   const canSubmitAgain = form?.settings?.submission_limit_mode === 'unlimited'
   const cssVars = { '--pc': pc, '--bg': br.bg_color || '#f6f7fb', fontFamily: `'${br.font || 'Inter'}', sans-serif` }
 
-  if (status === 'loading') return <div className="pf-page" style={cssVars}><div className="pf-center"><div className="pf-spin" /></div></div>
+  if (status === 'loading') return   <div className="pf-page bg-slate-50 dark:bg-zinc-950" style={cssVars}><div className="pf-center"><div className="pf-spin" /></div></div>
   if (status === 'error') return <StateCard cssVars={cssVars} pc={pc} icon="alert" title="Form not found" msg="This form link does not exist or has been removed." />
   if (status === 'closed') return <StateCard cssVars={cssVars} pc={pc} icon="lock" title="Form closed" msg={form?.settings?.closed_reason || 'This form is no longer accepting responses.'} />
   if (status === 'duplicate') return <StateCard cssVars={cssVars} pc={pc} icon="done" title="Already submitted" msg="This form is limited to one response for you." />
 
   if (status === 'submitted') {
     return (
-      <div className="pf-page" style={cssVars}>
+      <div className="pf-page bg-slate-50 dark:bg-zinc-950" style={cssVars}>
         <PfNav pc={pc} />
         <div className="pf-center">
           <div className="pf-state">
             <StatusIcon pc={pc} type="done" />
-            <h2>Response recorded</h2>
+            <h2>Response Recorded</h2>
             <p>{form.settings?.confirmation_message || 'Your response has been submitted successfully.'}</p>
             {canSubmitAgain && (
               <button className="pf-btn" style={{ background: pc }} onClick={() => { setValues({}); setFileIds({}); setStep(0); setStatus('active') }}>
@@ -231,7 +231,7 @@ export default function PublicFormPage() {
 
   if (status === 'pw') {
     return (
-      <div className="pf-page" style={cssVars}>
+      <div className="pf-page bg-slate-50 dark:bg-zinc-950" style={cssVars}>
         <PfNav pc={pc} />
         <div className="pf-center">
           <div className="pf-state">
@@ -255,20 +255,20 @@ export default function PublicFormPage() {
   const progress = isMulti ? Math.round(((step + 1) / steps.length) * 100) : null
 
   return (
-    <div className="pf-page" style={cssVars}>
+    <div className="pf-page bg-slate-50 dark:bg-zinc-950" style={cssVars}>
       <PfNav pc={pc} />
-      <main className="pf-main">
+      <main className="pf-main mx-auto w-full max-w-xl">
+        {isMulti && (
+          <div className="pf-top-progress" aria-label={`Step ${step + 1} of ${steps.length}`}>
+            <div className="pf-prog-bar"><div className="pf-prog-fill" style={{ width: `${progress}%`, background: pc }} /></div>
+            <span>Step {step + 1} of {steps.length}</span>
+          </div>
+        )}
         <div className="pf-header">
           {br.banner_url && <img className="pf-banner" src={br.banner_url} alt="" />}
           <div className="pf-accent" style={{ background: pc }} />
           <h1 className="pf-title">{form.title}</h1>
           {form.description && <p className="pf-desc">{form.description}</p>}
-          {isMulti && (
-            <div className="pf-progress">
-              <div className="pf-prog-bar"><div className="pf-prog-fill" style={{ width: `${progress}%`, background: pc }} /></div>
-              <span>Step {step + 1} of {steps.length}</span>
-            </div>
-          )}
           <p className="pf-req-note"><span style={{ color: pc }}>*</span> Required question</p>
         </div>
 
@@ -291,7 +291,7 @@ export default function PublicFormPage() {
 
 function StateCard({ cssVars, pc, icon, title, msg }) {
   return (
-    <div className="pf-page" style={cssVars}>
+    <div className="pf-page bg-slate-50 dark:bg-zinc-950" style={cssVars}>
       <PfNav pc={pc} />
       <div className="pf-center">
         <div className="pf-state">

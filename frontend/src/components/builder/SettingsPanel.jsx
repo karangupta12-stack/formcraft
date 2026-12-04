@@ -13,7 +13,7 @@ async function sha256(text) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('')
 }
 
-export default function SettingsPanel({ form, onSave }) {
+export default function SettingsPanel({ form, onSave, onDelete }) {
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [tab,    setTab]    = useState('general')
@@ -177,6 +177,10 @@ export default function SettingsPanel({ form, onSave }) {
           <button className="btn btn-primary btn-sm" onClick={saveGeneral} disabled={saving}>
             {saving ? 'Saving…' : 'Save Settings'}
           </button>
+          <div className="settings-danger-zone">
+            <div><h4>Danger zone</h4><p>Deleting this form also removes its responses.</p></div>
+            <button className="btn btn-danger btn-sm" onClick={onDelete}>Delete form</button>
+          </div>
         </div>
       )}
 

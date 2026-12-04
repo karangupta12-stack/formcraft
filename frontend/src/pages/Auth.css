@@ -11,3 +11,10 @@
 .auth-switch a { color:var(--primary-l); text-decoration:none; font-weight:600; }
 .auth-switch a:hover { text-decoration:underline; }
 .auth-hint { font-size:0.82rem; color:var(--text2); }
+.auth-center{padding:2.5rem 1rem}
+.auth-card{max-width:440px;padding:2rem}
+.auth-header h1{letter-spacing:-.025em}
+.auth-icon{font-size:2rem}
+.auth-submit{min-height:42px}
+.auth-switch a{color:#4f46e5}
+.dark .auth-switch a{color:#a5b4fc}

@@ -19,5 +19,13 @@
 .share-tips h4{font-size:0.875rem;font-weight:600;margin-bottom:0.65rem}
 .share-tips ul{list-style:none;display:flex;flex-direction:column;gap:0.35rem}
 .share-tips li{font-size:0.82rem;color:var(--text2)}
+.settings-danger-zone{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.35rem;padding:1rem;border:1px solid #fecaca;border-radius:12px;background:#fffafa}
+.settings-danger-zone h4{font-size:.86rem;color:#b91c1c;margin:0 0 .2rem}
+.settings-danger-zone p{font-size:.76rem;color:var(--text3);margin:0}
+.dark .settings-danger-zone{background:#1c1214;border-color:#7f1d1d}
+.dark .settings-danger-zone h4{color:#fca5a5}
+.settings-tabs{top:110px}
+.settings-tab.active{color:#4f46e5;border-bottom-color:#4f46e5}
+.dark .settings-tab.active{color:#a5b4fc;border-bottom-color:#818cf8}
 @media(max-width:720px){.settings-panel{padding:1rem;max-width:none}.settings-tabs{top:132px}.share-link-row{align-items:stretch;flex-direction:column}.share-link-text{white-space:normal;word-break:break-all}.settings-section.card{padding:1rem}}
 @media(max-width:480px){.settings-row-2{grid-template-columns:1fr}}
