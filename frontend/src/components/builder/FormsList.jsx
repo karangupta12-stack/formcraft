@@ -60,46 +60,47 @@ export default function FormsList({ forms, loading, loadError, search, onRetry, 
         </div>
         {filteredForms.length ? (
           <div className="fl-grid">
-            {filteredForms.map(form => (
-              <article key={form.slug} className="fl-card" onClick={() => onSelect(form)}>
-                <div className="fl-mini-preview" aria-hidden="true">
-                  <div className="fl-mini-sheet">
-                    <div className="fl-mini-accent" />
-                    <div className="fl-mini-title">{form.title || 'Untitled form'}</div>
-                    {form.description && <div className="fl-mini-description">{form.description}</div>}
-                    {(form.fields_json || []).slice(0, 3).map((field, index) => (
-                      <div className="fl-mini-field" key={`${field.id || field.label}-${index}`}>
-                        <span>{field.label || 'Question'}</span>
-                        <i />
+            {filteredForms.map(form => {
+              const fields = form.fields || form.fields_json || []
+              return (
+                <article key={form.slug} className={`fl-card ${menuSlug === form.slug ? 'menu-open' : ''}`} onClick={() => onSelect(form)}>
+                  <div className="fl-mini-preview" aria-hidden="true">
+                    <div className="fl-mini-sheet">
+                      <div className="fl-mini-accent" />
+                      <div className="fl-mini-title">{form.title || 'Untitled form'}</div>
+                      {form.description && <div className="fl-mini-description">{form.description}</div>}
+                      <div className="fl-mini-field">
+                        <span>{fields[0]?.label || 'No questions added yet'}</span>
+                        {fields[0] && <i />}
                       </div>
-                    ))}
-                    {(!form.fields_json || form.fields_json.length === 0) && <div className="fl-mini-field"><span>Your first question</span><i /></div>}
-                  </div>
-                </div>
-                <div className="fl-card-body">
-                  <div className="fl-card-title-row">
-                    <h3 className="fl-card-title">{form.title || 'Untitled form'}</h3>
-                    <div className="fl-menu-wrap">
-                      <button className="fl-more" aria-label={`Actions for ${form.title}`} onClick={event => { event.stopPropagation(); setMenuSlug(menuSlug === form.slug ? null : form.slug) }}><MoreHorizontal size={18} /></button>
-                      {menuSlug === form.slug && (
-                        <div className="fl-action-menu" onClick={event => event.stopPropagation()}>
-                          <button onClick={() => { setMenuSlug(null); onSelect(form) }}><Pencil size={14} /> Edit</button>
-                          <button onClick={() => { setMenuSlug(null); onPreview(form.slug) }}><ExternalLink size={14} /> Preview</button>
-                          <button onClick={() => { setMenuSlug(null); onShare(form.slug) }}><Share2 size={14} /> Share</button>
-                          <button onClick={() => { setMenuSlug(null); onDuplicate(form.slug) }}><Copy size={14} /> Duplicate</button>
-                          <button className="danger-menu-item" onClick={() => { setMenuSlug(null); onDelete(form.slug) }}><Trash2 size={14} /> Delete</button>
-                        </div>
-                      )}
+                      {fields[1]?.label && <div className="fl-mini-field fl-mini-field-secondary"><span>{fields[1].label}</span><i /></div>}
                     </div>
                   </div>
-                  <p className="fl-card-desc">{form.description || 'No description'}</p>
-                  <div className="fl-card-meta">
-                    <span className={`fl-status-pill ${form.status || 'draft'}`}><i />{form.status || 'draft'}</span>
-                    <span>{form.response_count || 0} responses</span>
+                  <div className="fl-card-body">
+                    <div className="fl-card-title-row">
+                      <h3 className="fl-card-title">{form.title || 'Untitled form'}</h3>
+                      <div className="fl-menu-wrap">
+                        <button className="fl-more" aria-label={`Actions for ${form.title}`} onClick={event => { event.stopPropagation(); setMenuSlug(menuSlug === form.slug ? null : form.slug) }}><MoreHorizontal size={18} /></button>
+                        {menuSlug === form.slug && (
+                          <div className="fl-action-menu" onClick={event => event.stopPropagation()}>
+                            <button onClick={() => { setMenuSlug(null); onSelect(form) }}><Pencil size={14} /> Edit</button>
+                            <button onClick={() => { setMenuSlug(null); onPreview(form.slug) }}><ExternalLink size={14} /> Preview</button>
+                            <button onClick={() => { setMenuSlug(null); onShare(form.slug) }}><Share2 size={14} /> Share</button>
+                            <button onClick={() => { setMenuSlug(null); onDuplicate(form.slug) }}><Copy size={14} /> Duplicate</button>
+                            <button className="danger-menu-item" onClick={() => { setMenuSlug(null); onDelete(form.slug) }}><Trash2 size={14} /> Delete</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <p className="fl-card-desc">{form.description || 'No description'}</p>
+                    <div className="fl-card-meta">
+                      <span className={`fl-status-pill ${form.status || 'draft'}`}><i />{form.status || 'draft'}</span>
+                      <span>{form.response_count || 0} responses</span>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         ) : (
           <div className="fl-empty">
